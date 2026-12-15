@@ -178,6 +178,18 @@ export async function GET(request: Request) {
       )
     }
 
+    // App-level verify token (Embedded Signup): one webhook URL +
+    // token is configured once on the Meta app, and every client's
+    // WABA subscribes to it — clients never see or set a token.
+    // Per-account tokens below remain supported for manual setups.
+    const appVerifyToken = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN?.trim()
+    if (appVerifyToken && verifyTokenMatches(appVerifyToken, verifyToken)) {
+      return new Response(challenge, {
+        status: 200,
+        headers: { 'Content-Type': 'text/plain' },
+      })
+    }
+
     // Fetch all whatsapp configs to check verify tokens
     const { data: configs, error: configError } = await supabaseAdmin()
       .from('whatsapp_config')

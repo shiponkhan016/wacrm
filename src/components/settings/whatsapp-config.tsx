@@ -24,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Switch } from '@/components/ui/switch';
 import { SettingsPanelHead } from './settings-panel-head';
+import { WhatsAppEmbeddedSignup } from './whatsapp-embedded-signup';
 import {
   Accordion,
   AccordionItem,
@@ -149,9 +150,14 @@ export function WhatsAppConfig() {
       // account sees the same saved configuration. UNIQUE(account_id)
       // on the table guarantees the .maybeSingle() return type
       // remains accurate.
+      // Explicit columns: never ship encrypted access_token /
+      // registration_pin (migration 070) to the browser. Presence of
+      // a verify token is all the form needs (shown masked).
       const { data, error } = await supabase
         .from('whatsapp_config')
-        .select('*')
+        .select(
+          'id, user_id, account_id, phone_number_id, waba_id, verify_token, status, connected_at, registered_at, subscribed_apps_at, last_registration_error, mirror_inbound_media, connection_method, meta_business_id, embedded_signup_at, created_at, updated_at',
+        )
         .eq('account_id', acctId)
         .maybeSingle();
 
@@ -545,6 +551,16 @@ export function WhatsAppConfig() {
         title={t("title")}
         description={t("description")}
       />
+      {/* Scanlyra: one-click Embedded Signup first; the manual
+          ID/token form below stays as an advanced fallback. */}
+      <div className="mb-6">
+        <WhatsAppEmbeddedSignup
+          disabled={!canEditSettings}
+          onConnected={() => {
+            if (accountId) void fetchConfig(accountId);
+          }}
+        />
+      </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       {/* Main config form */}
       <div className="space-y-6">

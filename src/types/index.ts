@@ -302,7 +302,8 @@ export interface WhatsAppConfig {
   user_id: string;
   phone_number_id: string;
   waba_id?: string;
-  access_token: string;
+  /** Encrypted at rest; never selected into the browser. */
+  access_token?: string;
   verify_token?: string;
   status: 'connected' | 'disconnected';
   connected_at?: string;
@@ -323,6 +324,11 @@ export interface WhatsAppConfig {
    * inbound attachments expire. Migration 039.
    */
   mirror_inbound_media?: boolean;
+  /** How the number was connected. Migration 070. */
+  connection_method?: 'manual' | 'embedded_signup';
+  /** Client's Meta business portfolio id (Embedded Signup). */
+  meta_business_id?: string;
+  embedded_signup_at?: string;
 }
 
 // Raw Meta status enum. We persist this verbatim from Meta (sync + webhook)
