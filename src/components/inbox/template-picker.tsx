@@ -25,6 +25,7 @@ import {
   extractTemplateVariables,
   extractVariableIndices,
 } from "@/lib/whatsapp/template-validators";
+import { unsupportedTemplateReason } from "@/lib/whatsapp/template-send-builder";
 import { useTranslations } from "next-intl";
 
 export interface TemplateSendValues {
@@ -128,7 +129,20 @@ export function TemplatePicker({
         console.error("Failed to fetch templates:", error);
         setTemplates([]);
       } else {
-        setTemplates((data as MessageTemplate[]) ?? []);
+        // Hide templates this sender cannot build (carousel, OTP/flow
+      // buttons, media header with no stored media) — picking one
+      // only produced Meta #132012 / media errors at send time.
+      setTemplates(
+        ((data as MessageTemplate[]) ?? []).filter(
+          (tpl) =>
+            !unsupportedTemplateReason(tpl) &&
+            !(
+              tpl.header_type &&
+              tpl.header_type !== "text" &&
+              !tpl.header_media_url
+            ),
+        ),
+      );
       }
       setLoading(false);
     })();

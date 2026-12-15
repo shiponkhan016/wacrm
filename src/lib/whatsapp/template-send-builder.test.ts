@@ -313,3 +313,57 @@ describe('buildSendComponents — named variables', () => {
     });
   });
 });
+
+describe('buildSendComponents — #132012 regressions', () => {
+  it('static body with stray legacy values emits no body component', () => {
+    expect(buildSendComponents(row(), { body: ['hi'] })).toEqual([]);
+  });
+
+  it('hello_world shape (static header+body) sends no components', () => {
+    expect(
+      buildSendComponents(
+        row({
+          name: 'hello_world',
+          header_type: 'text',
+          header_content: 'Hello World',
+          body_text: 'Welcome and congratulations!!',
+          parameter_format: 'POSITIONAL',
+        }),
+        { body: [] },
+      ),
+    ).toEqual([]);
+  });
+
+  it('POSITIONAL format strips parameter_name even for named-looking vars', () => {
+    const c = buildSendComponents(
+      row({ body_text: 'Hi {{name}}', parameter_format: 'POSITIONAL' }),
+      { body: ['Sam'] },
+    );
+    expect(c).toEqual([
+      { type: 'body', parameters: [{ type: 'text', text: 'Sam' }] },
+    ]);
+  });
+
+  it('NAMED format with positional placeholders fails clearly, not #132012', () => {
+    expect(() =>
+      buildSendComponents(
+        row({ body_text: 'Hi {{1}}', parameter_format: 'NAMED' }),
+        { body: ['Sam'] },
+      ),
+    ).toThrow(/named parameters/);
+  });
+
+  it('carousel template fails locally with a usable message', () => {
+    expect(() =>
+      buildSendComponents(
+        row({
+          name: 'jaspers_market_media_carousel_v1',
+          meta_components: [
+            { type: 'BODY', text: 'Recipes' },
+            { type: 'CAROUSEL', cards: [] },
+          ],
+        }),
+      ),
+    ).toThrow(/carousel.*not supported/);
+  });
+});

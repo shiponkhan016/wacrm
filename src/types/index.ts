@@ -374,6 +374,10 @@ export interface MessageTemplate {
   meta_template_id?: string;
   rejection_reason?: string;
   quality_score?: 'GREEN' | 'YELLOW' | 'RED';
+  /** Meta creation-time parameter format; send must match it (#132012). */
+  parameter_format?: 'POSITIONAL' | 'NAMED' | null;
+  /** Raw Meta components from sync; used to spot unsupported kinds (carousel…). */
+  meta_components?: unknown;
   submission_error?: string;
   last_submitted_at?: string;
   created_at: string;

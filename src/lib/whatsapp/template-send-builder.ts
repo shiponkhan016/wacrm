@@ -103,7 +103,7 @@ function buildHeaderComponent(
     }
     return {
       type: 'header',
-      parameters: [textParameter(key, value)],
+      parameters: [textParameter(key, value, template.parameter_format)],
     };
   }
 
@@ -143,7 +143,9 @@ function buildBodyComponent(
   const keys = extractTemplateVariables(template.body_text);
   const varCount = keys.length;
   const body = params.body ?? [];
-  if (varCount === 0 && body.length === 0) return null;
+  // Static body: never emit a body component. An empty `parameters: []`
+  // (or stray legacy values) makes Meta reject with #132012.
+  if (varCount === 0) return null;
   if (body.length < varCount) {
     throw new Error(
       t('bodyValuesMissing', { count: varCount, got: body.length }),
@@ -154,15 +156,63 @@ function buildBodyComponent(
   const values = body.slice(0, varCount);
   return {
     type: 'body',
-    parameters: values.map((text, i) => textParameter(keys[i], String(text))),
+    parameters: values.map((text, i) =>
+      textParameter(keys[i], String(text), template.parameter_format),
+    ),
   };
 }
 
-/** A text parameter, carrying `parameter_name` for a NAMED variable. */
-function textParameter(key: string, text: string): MetaSendParameter {
-  return isNamedVariable(key)
+/**
+ * A text parameter in the template's CREATION format. Meta rejects a
+ * mismatch with #132012, so `parameter_format` (stored at sync) wins
+ * over placeholder shape; shape is only the fallback for rows synced
+ * before the column existed. NAMED + positional placeholders means the
+ * names were lost locally — fail clearly instead of sending wrong.
+ */
+function textParameter(
+  key: string,
+  text: string,
+  format: MessageTemplate['parameter_format'],
+): MetaSendParameter {
+  const named = format ? format === 'NAMED' : isNamedVariable(key);
+  if (named && !isNamedVariable(key)) {
+    throw new Error(t('namedParamsMissingNames'));
+  }
+  return named
     ? { type: 'text', parameter_name: key, text }
     : { type: 'text', text };
+}
+
+/**
+ * Component kinds this sender cannot build (carousel cards, location
+ * headers, OTP/flow buttons…). Sending without them is exactly the
+ * #132012 Meta returned for Meta's sample carousel template, so fail
+ * locally with a usable message. Unknown/absent meta_components
+ * (pre-071 rows) pass through unchanged.
+ */
+export function unsupportedTemplateReason(
+  template: MessageTemplate,
+): string | null {
+  const comps = template.meta_components;
+  if (!Array.isArray(comps)) return null;
+  for (const c of comps as { type?: string; format?: string; buttons?: { type?: string }[] }[]) {
+    const type = c?.type?.toUpperCase();
+    if (type && !['HEADER', 'BODY', 'FOOTER', 'BUTTONS'].includes(type)) {
+      return type.toLowerCase();
+    }
+    if (type === 'HEADER' && c.format && !['TEXT', 'IMAGE', 'VIDEO', 'DOCUMENT'].includes(c.format.toUpperCase())) {
+      return `header ${c.format.toLowerCase()}`;
+    }
+    if (type === 'BUTTONS') {
+      for (const btn of c.buttons ?? []) {
+        const bt = btn?.type?.toUpperCase();
+        if (bt && !['QUICK_REPLY', 'URL', 'PHONE_NUMBER', 'COPY_CODE'].includes(bt)) {
+          return `${bt.toLowerCase()} button`;
+        }
+      }
+    }
+  }
+  return null;
 }
 
 function buttonNeedsSendParam(
@@ -241,6 +291,10 @@ export function buildSendComponents(
   template: MessageTemplate,
   params: SendTimeParams = {},
 ): MetaSendComponent[] {
+  const unsupported = unsupportedTemplateReason(template);
+  if (unsupported) {
+    throw new Error(t('unsupportedTemplateKind', { kind: unsupported }));
+  }
   const out: MetaSendComponent[] = [];
   const header = buildHeaderComponent(template, params);
   if (header) out.push(header);

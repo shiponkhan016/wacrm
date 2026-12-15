@@ -47,6 +47,8 @@ interface MetaTemplateComponent {
     header_text?: string[]
     header_handle?: string[]
     body_text?: string[][]
+    header_text_named_params?: { param_name: string; example: string }[]
+    body_text_named_params?: { param_name: string; example: string }[]
   }
 }
 
@@ -57,6 +59,7 @@ interface MetaTemplate {
   status: string
   category: string
   components?: MetaTemplateComponent[]
+  parameter_format?: string
   quality_score?: { score?: string } | string
 }
 
@@ -122,9 +125,15 @@ function extractSampleValues(
   header: MetaTemplateComponent | undefined,
 ): TemplateSampleValues | null {
   // Meta returns body_text as a 2D array — one row per example set.
-  // We take the first row (most templates have exactly one).
-  const bodySample = body?.example?.body_text?.[0]
-  const headerSample = header?.example?.header_text
+  // We take the first row (most templates have exactly one). NAMED
+  // templates carry examples as *_named_params instead; order them by
+  // param_name to match extractTemplateVariables' sorted-name order.
+  const named = (arr?: { param_name: string; example: string }[]) =>
+    arr?.length
+      ? [...arr].sort((a, b) => a.param_name.localeCompare(b.param_name)).map((x) => x.example)
+      : undefined
+  const bodySample = body?.example?.body_text?.[0] ?? named(body?.example?.body_text_named_params)
+  const headerSample = header?.example?.header_text ?? named(header?.example?.header_text_named_params)
   if (!bodySample?.length && !headerSample?.length) return null
   const sv: TemplateSampleValues = {}
   if (bodySample?.length) sv.body = bodySample
@@ -146,7 +155,7 @@ export async function POST() {
     const metaTemplates: MetaTemplate[] = []
     let nextUrl:
       | string
-      | null = `${META_API_BASE}/${wabaId}/message_templates?limit=100&fields=id,name,language,status,category,components,quality_score`
+      | null = `${META_API_BASE}/${wabaId}/message_templates?limit=100&fields=id,name,language,status,category,components,parameter_format,quality_score`
     const PAGE_CAP = 20
     let pageCount = 0
 
@@ -213,6 +222,12 @@ export async function POST() {
         sample_values: sampleValues,
         status: normalizeStatus(t.status),
         meta_template_id: t.id,
+        // Creation format + raw components: send must match the format
+        // or Meta rejects with #132012, and raw components let the
+        // sender/picker spot unsupported kinds (carousel, OTP…).
+        parameter_format:
+          t.parameter_format?.toUpperCase() === 'NAMED' ? 'NAMED' : 'POSITIONAL',
+        meta_components: t.components ?? null,
         quality_score: normalizeQualityScore(t.quality_score),
         updated_at: new Date().toISOString(),
       }

@@ -2810,7 +2810,9 @@
       "headerTextValueRequired": "A variável {var} do cabeçalho de texto exige um valor — informe headerText.",
       "mediaHeaderSendSource": "O cabeçalho {type} exige um link ou id de mídia no envio — defina header_media_url no modelo ou informe headerMediaUrl/headerMediaId.",
       "bodyValuesMissing": "O corpo tem {count} variável(is), mas apenas {got} valor(es) foram informados.",
-      "urlButtonParamRequired": "O botão URL #{n} usa {var} — exige um valor em buttonParams[{index}]."
+      "urlButtonParamRequired": "O botão URL #{n} usa {var} — exige um valor em buttonParams[{index}].",
+      "namedParamsMissingNames": "This template uses named parameters but the parameter names are missing locally — run \"Sync from Meta\" in Settings, then send again.",
+      "unsupportedTemplateKind": "This template kind ({kind}) is not supported for sending yet — pick a text template such as hello_world."
     },
     "interactive": {
       "buttonCount": "A mensagem interativa com botões exige de 1 a {max} botões (tem {got}).",
