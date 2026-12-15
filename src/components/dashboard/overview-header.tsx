@@ -68,11 +68,11 @@ export function OverviewHeader({
   }
 
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="glass flex flex-wrap items-end justify-between gap-4 rounded-3xl px-5 py-5 sm:px-7">
       <div className="min-w-0">
         {data ? (
           <>
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
               {firstName
                 ? t(`greeting.${partOfDay(new Date(now))}`, { name: firstName })
                 : t(`greetingNoName.${partOfDay(new Date(now))}`)}

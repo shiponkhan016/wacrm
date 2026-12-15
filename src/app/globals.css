@@ -92,32 +92,34 @@
 
 :root,
 html[data-mode="dark"] {
-  --background: oklch(0.13 0.01 260);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.18 0.01 260);
-  --card-2: oklch(0.205 0.01 260);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.18 0.01 260);
-  --popover-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.22 0.01 260);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.22 0.01 260);
-  --muted-foreground: oklch(0.65 0.01 260);
-  --accent: oklch(0.22 0.01 260);
-  --accent-foreground: oklch(0.985 0 0);
+  /* Scanlyra navy glass: deep navy base, translucent surfaces so the
+     ambient gold/navy glow behind the app shows through every card. */
+  --background: oklch(0.14 0.045 262);
+  --foreground: oklch(0.97 0.008 250);
+  --card: oklch(0.21 0.045 262 / 0.62);
+  --card-2: oklch(0.26 0.05 262 / 0.55);
+  --card-foreground: oklch(0.97 0.008 250);
+  --popover: oklch(0.19 0.045 262 / 0.92);
+  --popover-foreground: oklch(0.97 0.008 250);
+  --secondary: oklch(0.27 0.045 262 / 0.6);
+  --secondary-foreground: oklch(0.97 0.008 250);
+  --muted: oklch(0.27 0.04 262 / 0.55);
+  --muted-foreground: oklch(0.72 0.025 255);
+  --accent: oklch(0.3 0.05 262 / 0.65);
+  --accent-foreground: oklch(0.97 0.008 250);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.28 0.01 260);
-  --input: oklch(0.28 0.01 260);
+  --border: oklch(0.85 0.06 85 / 0.14);
+  --input: oklch(0.85 0.06 85 / 0.18);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.16 0.01 260);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.22 0.01 260);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.28 0.01 260);
+  --radius: 1rem;
+  --sidebar: oklch(0.17 0.05 262 / 0.72);
+  --sidebar-foreground: oklch(0.97 0.008 250);
+  --sidebar-accent: oklch(0.3 0.05 262 / 0.65);
+  --sidebar-accent-foreground: oklch(0.97 0.008 250);
+  --sidebar-border: oklch(0.85 0.06 85 / 0.14);
   --status-good: #0ca30c;
   --status-warning: #fab219;
   --status-serious: #ec835a;
@@ -125,12 +127,12 @@ html[data-mode="dark"] {
 }
 
 html[data-mode="light"] {
-  --background: oklch(0.99 0.002 260);
-  --foreground: oklch(0.21 0.01 260);
-  --card: oklch(1 0 0);
-  --card-2: oklch(0.985 0.002 260);
+  --background: oklch(0.965 0.012 255);
+  --foreground: oklch(0.2 0.04 262);
+  --card: oklch(1 0 0 / 0.68);
+  --card-2: oklch(0.98 0.01 255 / 0.6);
   --card-foreground: oklch(0.21 0.01 260);
-  --popover: oklch(1 0 0);
+  --popover: oklch(1 0 0 / 0.92);
   --popover-foreground: oklch(0.21 0.01 260);
   --secondary: oklch(0.967 0.003 260);
   --secondary-foreground: oklch(0.25 0.01 260);
@@ -145,8 +147,8 @@ html[data-mode="light"] {
   --chart-3: oklch(0.7 0.06 260);
   --chart-4: oklch(0.8 0.04 260);
   --chart-5: oklch(0.87 0.03 260);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0.002 260);
+  --radius: 1rem;
+  --sidebar: oklch(0.99 0.008 255 / 0.72);
   --sidebar-foreground: oklch(0.21 0.01 260);
   --sidebar-accent: oklch(0.96 0.004 260);
   --sidebar-accent-foreground: oklch(0.25 0.01 260);
@@ -160,6 +162,21 @@ html[data-mode="light"] {
 /* ---- ACCENT: primary color ---- */
 
 :root,
+html[data-theme="scanlyra"] {
+  /* Scanlyra gold on navy — the house accent. */
+  --primary: oklch(0.78 0.14 82);
+  --primary-foreground: oklch(0.18 0.05 262);
+  --primary-hover: oklch(0.84 0.13 82);
+  --primary-soft: oklch(0.78 0.14 82 / 0.14);
+  --primary-soft-2: oklch(0.78 0.14 82 / 0.24);
+  --ring: oklch(0.78 0.14 82);
+  --chart-1: oklch(0.78 0.14 82);
+  --chart-2: oklch(0.68 0.11 235);
+  --sidebar-primary: oklch(0.78 0.14 82);
+  --sidebar-primary-foreground: oklch(0.18 0.05 262);
+  --sidebar-ring: oklch(0.78 0.14 82);
+}
+
 html[data-theme="violet"] {
   --primary: oklch(0.526 0.247 293);
   --primary-foreground: oklch(0.985 0 0);
@@ -235,11 +252,66 @@ html[data-theme="rose"] {
   }
   body {
     @apply bg-background text-foreground;
+    /* Ambient navy-gold glow the glass surfaces refract. Fixed so it
+       stays put while content scrolls over it. */
+    background-image:
+      radial-gradient(60rem 34rem at 85% -10%, oklch(0.78 0.14 82 / 0.16), transparent 60%),
+      radial-gradient(52rem 30rem at -10% 0%, oklch(0.45 0.14 262 / 0.35), transparent 60%),
+      radial-gradient(44rem 26rem at 50% 115%, oklch(0.4 0.12 235 / 0.22), transparent 60%);
+    background-attachment: fixed;
+  }
+  html[data-mode="light"] body {
+    background-image:
+      radial-gradient(60rem 34rem at 85% -10%, oklch(0.78 0.14 82 / 0.22), transparent 60%),
+      radial-gradient(52rem 30rem at -10% 0%, oklch(0.75 0.09 262 / 0.28), transparent 60%),
+      radial-gradient(44rem 26rem at 50% 115%, oklch(0.78 0.08 235 / 0.2), transparent 60%);
+  }
+  ::selection {
+    background: oklch(0.78 0.14 82 / 0.35);
   }
   .recharts-cartesian-axis-tick-value {
     fill: var(--muted-foreground);
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* ============================================================
+ * SCANLYRA GLASS + BENTO — shared surface language.
+ * .glass       translucent navy panel, hairline gold-tinted edge,
+ *              top highlight, soft depth shadow, backdrop blur.
+ * .glass-hover same + gentle lift for interactive bento tiles.
+ * .gold-text   gradient gold for hero numerals / wordmark.
+ * ============================================================ */
+@layer components {
+  .glass {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.08),
+      0 18px 40px -18px oklch(0.08 0.04 262 / 0.55);
+    backdrop-filter: blur(18px) saturate(1.5);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  }
+  .glass-hover {
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .glass-hover:hover {
+    transform: translateY(-2px);
+    border-color: oklch(0.78 0.14 82 / 0.38);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.1),
+      0 24px 48px -18px oklch(0.08 0.04 262 / 0.65);
+  }
+  .gold-text {
+    background: linear-gradient(100deg, oklch(0.86 0.12 88), oklch(0.72 0.15 72));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glass-hover { transition: none; }
+    .glass-hover:hover { transform: none; }
   }
 }

@@ -14,6 +14,7 @@
  */
 
 export const THEME_IDS = [
+  "scanlyra",
   "violet",
   "emerald",
   "cobalt",
@@ -23,9 +24,9 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "violet";
+export const DEFAULT_THEME: ThemeId = "scanlyra";
 
-export const STORAGE_KEY = "wacrm.theme";
+export const STORAGE_KEY = "wacrm.theme.v2";
 
 /**
  * MODE — the light/dark dimension, orthogonal to the accent theme.
@@ -67,6 +68,12 @@ export interface ThemeMeta {
 }
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
+  {
+    id: "scanlyra",
+    name: "Scanlyra",
+    tagline: "Navy glass with a gold accent — the house theme.",
+    swatch: "oklch(0.78 0.14 82)",
+  },
   {
     id: "violet",
     name: "Violet",

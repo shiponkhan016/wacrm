@@ -84,17 +84,20 @@ function LoginPageInner() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-md border-border bg-card">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
+      {/* Ambient orbs the glass card refracts */}
+      <div aria-hidden className="pointer-events-none absolute -top-32 right-[-10%] h-96 w-96 rounded-full bg-primary/25 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute bottom-[-20%] left-[-10%] h-96 w-96 rounded-full bg-blue-600/25 blur-3xl" />
+      <Card className="relative w-full max-w-md rounded-3xl px-2 py-4">
         <CardHeader className="items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+          <div className="mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 via-primary to-amber-600 shadow-lg shadow-primary/30 ring-1 ring-white/25">
             {inviteToken ? (
-              <UsersRound className="h-6 w-6 text-primary" />
+              <UsersRound className="h-7 w-7 text-primary-foreground" />
             ) : (
-              <MessageSquare className="h-6 w-6 text-primary" />
+              <MessageSquare className="h-7 w-7 text-primary-foreground" />
             )}
           </div>
-          <CardTitle className="text-xl text-foreground">
+          <CardTitle className="text-2xl font-bold tracking-tight text-foreground">
             {inviteToken ? t('titleAccept') : t('titleWelcome')}
           </CardTitle>
           <CardDescription className="text-muted-foreground">
@@ -156,7 +159,7 @@ function LoginPageInner() {
             <Button
               type="submit"
               disabled={loading}
-              className="mt-2 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              className="mt-2 h-11 w-full rounded-xl bg-gradient-to-r from-amber-300 via-primary to-amber-500 font-semibold text-primary-foreground shadow-lg shadow-primary/25 hover:opacity-95 disabled:opacity-50"
             >
               {loading ? t('signingIn') : t('signIn')}
             </Button>
