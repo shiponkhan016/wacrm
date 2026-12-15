@@ -4,7 +4,7 @@ import {
   UnauthorizedError,
   toErrorResponse,
 } from '@/lib/auth/account'
-import { metaApiBase } from '@/lib/whatsapp/meta-version'
+import { isMetaGraphUrl, metaApiBase } from '@/lib/whatsapp/meta-version'
 import { normalizeStatus } from '@/lib/whatsapp/template-status-normalize'
 import type { TemplateButton, TemplateSampleValues } from '@/types'
 import {
@@ -181,7 +181,7 @@ export async function POST() {
         paging?: { next?: string }
       } = await metaRes.json()
       if (metaBody.data) metaTemplates.push(...metaBody.data)
-      nextUrl = metaBody.paging?.next ?? null
+      nextUrl = isMetaGraphUrl(metaBody.paging?.next) ? metaBody.paging!.next! : null
     }
 
     let inserted = 0

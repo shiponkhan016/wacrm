@@ -10,7 +10,7 @@
  */
 
 import { isBusinessScopedUserId } from './wa-identity'
-import { metaApiBase } from './meta-version'
+import { isMetaGraphUrl, metaApiBase } from './meta-version'
 import { getT } from '@/lib/i18n/translate'
 import { resolveMetaMediaLink } from '@/lib/storage/media-access'
 import { isMediaHeaderKind } from './media-header-types'
@@ -367,7 +367,7 @@ export async function listWabaPhoneNumbers(
       paging?: { next?: string }
     }
     out.push(...(data.data ?? []))
-    url = data.paging?.next
+    url = isMetaGraphUrl(data.paging?.next) ? data.paging?.next : undefined
   }
   return out
 }

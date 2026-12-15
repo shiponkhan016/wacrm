@@ -25,3 +25,16 @@ export function metaApiVersion(
 export function metaApiBase(version: string = metaApiVersion()): string {
   return `https://graph.facebook.com/${version}`;
 }
+
+/**
+ * SSRF / token-leak guard for URLs taken from a Meta response body
+ * (`paging.next`): we fetch them with the tenant's Bearer token, so
+ * only ever follow https URLs on graph.facebook.com itself.
+ */
+export function isMetaGraphUrl(raw: string | undefined | null): boolean {
+  if (!raw) return false;
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'https:' && u.hostname === 'graph.facebook.com';
+  } catch { return false; }
+}
